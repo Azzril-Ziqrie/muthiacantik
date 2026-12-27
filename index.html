@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Buat Muthia</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh; min-height: 100dvh; overflow-x: hidden; padding: 24px 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+    background: linear-gradient(#bfe0f5, #eef8ff);
+    color: #24466b; font-family: "Courier New", monospace; font-weight: bold; text-align: center;
+  }
+  .awan {
+    position: fixed; left: 0; z-index: -1; width: 16px; height: 16px; background: transparent;
+    /* awan pixel: tiap bayangan = satu kotak */
+    box-shadow: 32px 0 #fff, 48px 0 #fff, 16px 16px #fff, 32px 16px #fff, 48px 16px #fff, 64px 16px #fff,
+      0 32px #fff, 16px 32px #fff, 32px 32px #fff, 48px 32px #fff, 64px 32px #fff, 80px 32px #fff;
+    animation: lewat 18s linear infinite;
+  }
+  @keyframes lewat { from { transform: translateX(-120px); } to { transform: translateX(100vw); } }
+
+  .kepala {
+    width: min(52vw, 220px, 28vh);
+    transform-origin: 50% 90%;
+    animation: goyang 1.1s ease-in-out infinite;
+    filter: drop-shadow(4px 0 #fff) drop-shadow(-4px 0 #fff) drop-shadow(0 4px #fff) drop-shadow(0 -4px #fff)
+            drop-shadow(0 8px 0 rgba(36,70,107,.18));
+  }
+  @keyframes goyang {
+    0%, 100% { transform: rotate(-11deg) translateY(0); }
+    25%      { transform: rotate(0)      translateY(-14px) scale(1.03, .97); }
+    50%      { transform: rotate(11deg)  translateY(0); }
+    75%      { transform: rotate(0)      translateY(-14px) scale(.97, 1.03); }
+  }
+
+  .bar { width: min(70vw, 280px); height: 28px; border: 4px solid #24466b; background: #fff; padding: 2px; }
+  .isi { height: 100%; width: 0; background: repeating-linear-gradient(90deg, #f7a8c4 0 12px, transparent 12px 16px); }
+  #ucapan { min-height: 5em; line-height: 1.25; white-space: pre-line; }
+  #ucapan::after { content: "_"; animation: kedip .8s steps(1) infinite; }
+  @keyframes kedip { 50% { opacity: 0; } }
+  h1 { font-size: clamp(20px, 6.4vw, 30px); padding: 0 16px; text-shadow: 3px 3px 0 #fff; }
+  p { font-size: 18px; padding: 0 16px; }
+  button {
+    font: inherit; font-size: 18px; color: #24466b; background: #f7a8c4;
+    border: 4px solid #24466b; box-shadow: 4px 4px 0 #24466b; padding: 12px 20px; cursor: pointer;
+  }
+  button:active { transform: translate(4px, 4px); box-shadow: none; }
+  main { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  video { width: min(96vw, 900px); max-height: 90dvh; border: 4px solid #24466b; background: #000; }
+  .roda-wadah { position: relative; width: min(84vw, 340px, 52vh); aspect-ratio: 1; container-type: inline-size; }
+  .roda-wadah::before { content: "▼"; position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 30px; z-index: 1; }
+  .roda { position: relative; width: 100%; height: 100%; border-radius: 50%; border: 6px solid #24466b;
+          transition: transform 4.5s cubic-bezier(.15,.7,.1,1); }
+  .roda span { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; font-size: 3.8cqw; white-space: nowrap; }
+  a { color: #24466b; font-size: 18px; }
+  #daftar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 460px; padding: 0 12px 32px; }
+  .pilihan { font-size: 14px; padding: 6px 10px; border-width: 3px; box-shadow: 3px 3px 0 #24466b; background: #fff; }
+  .pilihan[aria-pressed="true"] { text-decoration: line-through; background: #c9d3dd; box-shadow: none; }
+  .surat { width: min(90vw, 380px); background: #fffdf4; border: 4px solid #24466b; box-shadow: 8px 8px 0 #24466b;
+           padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .surat p { font-size: 16px; padding: 0; line-height: 1.5; }
+  .buket { width: min(60vw, 200px); align-self: center; animation: goyang 1.4s ease-in-out infinite; }
+  .ttd { text-align: right; }
+  button:disabled { opacity: .5; }
+  [hidden] { display: none; }
+
+  @media (prefers-reduced-motion: reduce) { .awan { animation: none; } }
+</style>
+</head>
+<body>
+  <div class="awan" style="top:8%"></div>
+  <div class="awan" style="top:22%; animation-delay:-9s"></div>
+  <div class="awan" style="top:82%; animation-delay:-4s"></div>
+
+  <main id="awal">
+  <h1 id="ucapan" aria-label="Selamat ulang tahun sayangkcuuuuu, 22 ya sayang? cieeee ulang tahun"></h1>
+  <img class="kepala" src="aset/muka.png" alt="Muthia">
+  <div class="bar"><div class="isi" id="isi"></div></div>
+  <p id="teks">Lagi nyiapin sesuatu... 0%</p>
+  <button id="tombol" hidden>Lihat hadiah pertama</button>
+  </main>
+  <main id="nonton" hidden>
+    <h1>Hadiah pertama: video ♡</h1>
+    <video id="video" controls playsinline preload="auto"></video>
+    <button id="lanjut">Lanjut hadiah kedua</button>
+  </main>
+  <main id="putar" hidden>
+    <h1>Hadiah kedua:<br>3 makeup di Sociola!</h1>
+    <div class="roda-wadah"><div class="roda" id="roda"></div></div>
+    <p id="hasil" aria-live="polite">Tekan tombolnya ya</p>
+    <button id="spin">Putar! (3)</button>
+    <a id="toko" href="https://www.sociola.com/" target="_blank" rel="noopener" hidden>Pilih di Sociola ♡</a>
+    <button id="lanjut3" hidden>Lanjut hadiah ketiga</button>
+    <p>Ketuk aja yang kamu gamau ya syaang</p>
+    <div id="daftar"></div>
+  </main>
+  <main id="uang" hidden>
+    <h1>Hadiah ketiga:<br>buket uang!</h1>
+    <div class="roda-wadah"><div class="roda" id="rodaUang"></div></div>
+    <p id="hasilUang" aria-live="polite">Putar, rejekimu berapa?</p>
+    <button id="spinUang">Putar!</button>
+    <button id="keSurat" hidden>Ambil buketnya</button>
+  </main>
+  <main id="hutang" hidden>
+    <article class="surat">
+      <svg class="buket" viewBox="0 0 300 340" role="img" aria-label="Buket uang">
+        <g id="lembar"></g>
+        <path d="M30 165 L150 215 L270 165 L175 320 L125 320 Z" fill="#f7a8c4" stroke="#24466b" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M150 262 L105 240 V284 Z M150 262 L195 240 V284 Z" fill="#fff" stroke="#24466b" stroke-width="5" stroke-linejoin="round"/>
+        <circle cx="150" cy="262" r="11" fill="#fff" stroke="#24466b" stroke-width="5"/>
+      </svg>
+      <h2>SURAT HUTANG</h2>
+      <p>Aku, pacar paling kece versi diri sendiri, mengaku berhutang <b>satu buket uang<span id="nominal"></span></b> kepada Muthia, sayangkcuuuuu.</p>
+      <p><b>Pasal 1.</b> Dibayar lunas tanggal <b>5 Januari 2027</b>. Bukan 5 Januari tahun kapan-kapan.</p>
+      <p><b>Pasal 2.</b> Kalau telat, dendanya boleh ngambek, minta jajan, dan bilang "terserah" sepuasnya.</p>
+      <p><b>Pasal 3.</b> Yang berhutang dilarang pura-pura lupa, pura-pura tidur, atau HP-nya mendadak lowbat.</p>
+      <p><b>Pasal 4.</b> Yang dihutangi wajib tetap gemes sampai lunas. Sesudah lunas juga.</p>
+      <p class="ttd">Yang berhutang,<br>aku ♡</p>
+    </article>
+    <button id="unduh">Download surat hutang (PDF)</button>
+    <button id="keTulus">Ada satu lagi...</button>
+  </main>
+
+<main id="tulus" hidden>
+    <h1>Satu lagi,<br>yang ini serius ♡</h1>
+    <article class="kertas" id="kertas">
+      <p>Hai, Sayang. Selamat ulang tahun, ya.</p>
+      <p>Aku cuma mau bilang makasih. Makasih udah hadir di hidup aku, udah sabar sama aku, apalagi pas aku lagi nyebelin.</p>
+      <p>Kamu tahu nggak, hal yang paling aku suka itu lihat kamu ketawa. Capek aku langsung hilang.</p>
+      <p>Di umur yang baru ini, semoga kamu sehat terus, rezekinya lancar, dan semua yang kamu pengen pelan-pelan kesampaian. Kalau bisa, aku ada di situ pas semuanya terwujud.</p>
+      <p>Kamu itu cantik, lucu, dan kadang aneh juga. Dan aku sayang semuanya.</p>
+      <p class="ttd">Dari aku ♡</p>
+    </article>
+    <button id="keKue" hidden>Sekarang tiup lilinnya</button>
+  </main>
+  <main id="kue" hidden>
+    <h1 id="judulKue">Berdoa dulu...</h1>
+    <p id="petunjuk" aria-live="polite">Udah? Ketuk apinya buat tiup lilin</p>
+    <svg class="kue" viewBox="0 0 300 300" aria-label="Kue ulang tahun dengan lilin angka 22">
+      <rect x="10" y="272" width="280" height="14" rx="7" fill="#fff" stroke="#24466b" stroke-width="4"/>
+      <rect x="35" y="190" width="230" height="82" rx="10" fill="#f7a8c4" stroke="#24466b" stroke-width="5"/>
+      <rect x="62" y="132" width="176" height="60" rx="10" fill="#bfe0f5" stroke="#24466b" stroke-width="5"/>
+      <path d="M38 194 H262 V212 q-14 22 -28 0 q-14 22 -28 0 q-14 22 -28 0 q-14 22 -28 0 q-14 22 -28 0 q-14 22 -28 0 q-14 22 -28 0 q-14 22 -28 0 Z" fill="#fffdf4"/>
+      <path d="M65 136 H235 V148 q-17 20 -34 0 q-17 20 -34 0 q-17 20 -34 0 q-17 20 -34 0 q-17 20 -34 0 Z" fill="#fffdf4"/>
+      <g fill="#e8558a"><circle cx="70" cy="246" r="6"/><circle cx="110" cy="254" r="6"/><circle cx="150" cy="246" r="6"/><circle cx="190" cy="254" r="6"/><circle cx="230" cy="246" r="6"/></g>
+      <g font-family="Courier New, monospace" font-size="62" font-weight="bold" text-anchor="middle" fill="#fff3c4" stroke="#24466b" stroke-width="5" paint-order="stroke">
+        <text x="118" y="132">2</text><text x="182" y="132">2</text>
+      </g>
+      <g class="lilin" role="button" tabindex="0" aria-label="Tiup lilin pertama">
+        <circle cx="118" cy="66" r="30" fill="transparent"/>
+        <path class="api" d="M118 42 C134 62 134 84 118 86 C102 84 102 62 118 42 Z" fill="#ffb627" stroke="#e8558a" stroke-width="3"/>
+        <text class="asap" x="118" y="76" font-size="30" text-anchor="middle" fill="#7d93a8">~</text>
+      </g>
+      <g class="lilin" role="button" tabindex="0" aria-label="Tiup lilin kedua">
+        <circle cx="182" cy="66" r="30" fill="transparent"/>
+        <path class="api" d="M182 42 C198 62 198 84 182 86 C166 84 166 62 182 42 Z" fill="#ffb627" stroke="#e8558a" stroke-width="3"/>
+        <text class="asap" x="182" y="76" font-size="30" text-anchor="middle" fill="#7d93a8">~</text>
+      </g>
+    </svg>
+  </main>
+
+<script>
+  // isi dengan 'aset/video.mp4' kalau videonya sudah jadi
+  const VIDEO = '';
+
+  const isi = document.getElementById('isi');
+  const teks = document.getElementById('teks');
+  const tombol = document.getElementById('tombol');
+  const video = document.getElementById('video');
+  let siap = false;
+
+  function tampil(persen) {
+    isi.style.width = persen + '%';
+    teks.textContent = 'Lagi nyiapin sesuatu... ' + persen + '%';
+  }
+  function selesai() {
+    siap = true;
+    tampil(100);
+    teks.textContent = 'Udah siap!';
+    tombol.textContent = 'Lihat hadiah pertama';
+    tombol.hidden = false;
+  }
+  function gagal() {
+    teks.textContent = 'Yah, downloadnya putus. Cek internet ya';
+    tombol.textContent = 'Coba lagi';
+    tombol.hidden = false;
+  }
+
+  async function muat() {
+    tombol.hidden = true;
+    if (!VIDEO) {                       // belum ada video: loading pura-pura
+      let n = 0;
+      const jalan = setInterval(() => {
+        tampil(n += 2);
+        if (n >= 100) { clearInterval(jalan); selesai(); }
+      }, 80);
+      return;
+    }
+    tampil(0);
+    if (location.protocol === 'file:') { // dibuka langsung dari folder
+      video.oncanplaythrough = () => { if (!siap) selesai(); };
+      video.onerror = gagal;
+      video.src = VIDEO;
+      return;
+    }
+    try {                                // online: download seluruh file dulu
+      const res = await fetch(VIDEO);
+      if (!res.ok) throw new Error(res.status);
+      const total = Number(res.headers.get('Content-Length'));
+      const reader = res.body.getReader();
+      const potongan = [];
+      let masuk = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        potongan.push(value);
+        masuk += value.length;
+        if (total) tampil(Math.min(99, Math.floor(masuk / total * 100)));
+      }
+      if (total && masuk < total) throw new Error('terpotong');
+      video.src = URL.createObjectURL(new Blob(potongan, { type: 'video/mp4' }));
+      selesai();
+    } catch (e) { gagal(); }
+  }
+  muat();
+
+  // ucapan muncul huruf demi huruf, kayak diketik
+  const huruf = Array.from('Selamat ulang tahun\nsayangkcuuuuu\n22 ya sayang??????\ncieeee ulang tahun');
+  const ucapan = document.getElementById('ucapan');
+  let ke = 0;
+  (function ketik() {
+    ucapan.textContent = huruf.slice(0, ++ke).join('');
+    if (ke < huruf.length) setTimeout(ketik, huruf[ke - 1] === ',' ? 450 : 110);
+  })();
+
+  // halaman perjalanan menyusul di antara loading dan video
+  tombol.addEventListener('click', () => {
+    if (!siap) return muat();
+    document.getElementById('awal').hidden = true;
+    document.getElementById('nonton').hidden = false;
+    if (VIDEO) video.play().catch(() => {});
+    else video.replaceWith('Videonya lagi diedit ♡');
+  });
+
+  // hadiah kedua: roda makeup (ubah daftarnya di sini)
+  const MAKEUP = ['Lipstik', 'Lip tint', 'Lip gloss', 'Cushion', 'Foundation', 'Concealer', 'Bedak', 'Blush on',
+                  'Highlighter', 'Eyeshadow', 'Eyeliner', 'Maskara', 'Pensil alis', 'Primer', 'Setting spray', 'Parfum'];
+  const roda = document.getElementById('roda');
+  const spin = document.getElementById('spin');
+  const hasil = document.getElementById('hasil');
+  const daftar = document.getElementById('daftar');
+  const warna = ['#f7a8c4', '#fff', '#bfe0f5', '#fff3c4'];
+  const coret = new Set();   // pilihan yang di-blacklist
+  const dapat = [];          // hasil putaran, maksimal 3
+  let aktif, lebar;
+
+  function gambar() {
+    aktif = MAKEUP.filter(n => !coret.has(n) && !dapat.includes(n));
+    lebar = 360 / aktif.length;
+    roda.style.background = 'conic-gradient(' + aktif.map((_, i) =>
+      warna[i === aktif.length - 1 && i % 4 === 0 ? 2 : i % 4] + ' ' + i * lebar + 'deg ' + (i + 1) * lebar + 'deg').join(',') + ')';
+    roda.replaceChildren(...aktif.map((nama, i) => {
+      const el = document.createElement('span');
+      el.textContent = nama;
+      el.style.transform = 'rotate(' + ((i + .5) * lebar - 90) + 'deg) translate(17cqw, -.6em)';
+      return el;
+    }));
+  }
+  MAKEUP.forEach(nama => {
+    const b = document.createElement('button');
+    b.textContent = nama;
+    b.className = 'pilihan';
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => {
+      if (!coret.has(nama) && aktif.length <= 3) { hasil.textContent = 'Sisain minimal 3 ya'; return; }
+      coret.has(nama) ? coret.delete(nama) : coret.add(nama);
+      b.setAttribute('aria-pressed', coret.has(nama));
+      hasil.textContent = 'Tekan tombolnya ya';
+      gambar();
+    });
+    daftar.appendChild(b);
+  });
+  gambar();
+  let sudut = 0;
+  spin.addEventListener('click', () => {
+    const pilihan = daftar.querySelectorAll('button');
+    pilihan.forEach(b => b.disabled = true);
+    gambar();   // buang yang udah didapat dari roda
+    const kena = Math.floor(Math.random() * aktif.length);
+    sudut += 360 * 5 + ((360 - (kena + .5) * lebar - sudut % 360) + 360) % 360;
+    spin.disabled = true;
+    hasil.textContent = 'Muter muter...';
+    roda.style.transform = 'rotate(' + sudut + 'deg)';
+    setTimeout(() => {
+      dapat.push(aktif[kena]);
+      const habis = dapat.length === 3;
+      hasil.textContent = habis ? '3 hadiahmu: ' + dapat.join(', ') + ' ♡' : 'Kamu dapet: ' + aktif[kena] + '! ♡';
+      // yang udah didapat nggak bisa diketuk lagi
+      pilihan.forEach(b => b.disabled = habis || dapat.includes(b.textContent));
+      spin.disabled = habis;
+      spin.textContent = habis ? 'Udah 3 ya!' : 'Putar lagi (' + (3 - dapat.length) + ')';
+      if (habis) {
+        document.getElementById('toko').hidden = false;
+        document.getElementById('lanjut3').hidden = false;
+      }
+    }, 4600);
+  });
+  document.getElementById('lanjut').addEventListener('click', () => {
+    if (VIDEO) video.pause();
+    document.getElementById('nonton').hidden = true;
+    document.getElementById('putar').hidden = false;
+  });
+
+  // hadiah ketiga: roda nominal, kelihatannya acak tapi selalu berhenti di 500k
+  const UANG = ['300k', '500k', '1000k', '1500k', '300k', '500k', '1000k', '1500k'];
+  const rodaUang = document.getElementById('rodaUang');
+  rodaUang.style.background = 'conic-gradient(' + UANG.map((_, i) =>
+    warna[i % 4] + ' ' + i * 45 + 'deg ' + (i + 1) * 45 + 'deg').join(',') + ')';
+  rodaUang.replaceChildren(...UANG.map((n, i) => {
+    const el = document.createElement('span');
+    el.textContent = n;
+    el.style.fontSize = '6cqw';
+    el.style.transform = 'rotate(' + ((i + .5) * 45 - 90) + 'deg) translate(24cqw, -.6em)';
+    return el;
+  }));
+  const spinUang = document.getElementById('spinUang');
+  spinUang.addEventListener('click', () => {
+    spinUang.disabled = true;
+    document.getElementById('hasilUang').textContent = 'Deg degan...';
+    const kena = Math.random() < .5 ? 1 : 5;   // dua-duanya 500k
+    rodaUang.style.transform = 'rotate(' + (360 * 6 - (kena * 45 + 22.5 + Math.random() * 30 - 15)) + 'deg)';
+    setTimeout(() => {
+      document.getElementById('hasilUang').textContent = 'Yeayyy dapet 500k! ♡';
+      spinUang.hidden = true;
+      document.getElementById('keSurat').hidden = false;
+    }, 4600);
+  });
+
+  document.getElementById('nominal').textContent = ' senilai Rp500.000';
+  // lima lembar 100k kartun, disusun kipas
+  document.getElementById('lembar').innerHTML = [-40, -20, 20, 40, 0].map(s => `
+    <g transform="rotate(${s} 150 260)">
+      <rect x="118" y="45" width="64" height="185" rx="6" fill="#f0738a" stroke="#24466b" stroke-width="4"/>
+      <text x="150" y="88" fill="#fff" font-size="22" text-anchor="middle">100k</text>
+    </g>`).join('');
+
+  function ganti(dari, ke) {
+    document.getElementById(dari).hidden = true;
+    document.getElementById(ke).hidden = false;
+    scrollTo(0, 0);
+  }
+  document.getElementById('lanjut3').addEventListener('click', () => ganti('putar', 'uang'));
+  document.getElementById('keSurat').addEventListener('click', () => ganti('uang', 'hutang'));
+
+  // PDF dibuat di HP-nya sendiri: surat digambar di canvas, lalu dibungkus jadi PDF satu halaman A4
+  function buatSurat() {
+    const W = 1240, H = 1754;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fffdf4'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#24466b'; g.lineWidth = 10; g.strokeRect(50, 50, W - 100, H - 100);
+    g.lineWidth = 3; g.strokeRect(70, 70, W - 140, H - 140);
+    g.fillStyle = '#24466b'; g.textAlign = 'center';
+    g.font = 'bold 76px "Courier New", monospace';
+    g.fillText('SURAT HUTANG', W / 2, 200);
+    g.font = '32px "Courier New", monospace';
+    g.fillText('No. 22/SAYANG/XII/2026', W / 2, 255);
+    g.textAlign = 'left';
+    let y = 370;
+    document.querySelectorAll('.surat p:not(.ttd)').forEach(p => {
+      g.font = '36px "Courier New", monospace';
+      let baris = '';
+      p.textContent.split(' ').forEach(kata => {
+        const coba = baris ? baris + ' ' + kata : kata;
+        if (g.measureText(coba).width > W - 260 && baris) { g.fillText(baris, 130, y); y += 52; baris = kata; }
+        else baris = coba;
+      });
+      g.fillText(baris, 130, y); y += 92;
+    });
+    y += 40;
+    g.fillText('Yang berhutang,', 130, y);
+    g.fillText('Yang nagih,', 800, y);
+    g.fillText('(aku ♡)', 130, y + 200);
+    g.fillText('(Muthia)', 800, y + 200);
+    g.save();
+    g.translate(W / 2, y + 100); g.rotate(-.25);
+    g.strokeStyle = g.fillStyle = '#d6336c'; g.lineWidth = 8;
+    g.strokeRect(-170, -55, 340, 110);
+    g.textAlign = 'center'; g.font = 'bold 48px "Courier New", monospace';
+    g.fillText('BELUM LUNAS', 0, 16);
+    g.restore();
+    return c;
+  }
+  function jadiPdf(c) {
+    const jpg = atob(c.toDataURL('image/jpeg', .92).split(',')[1]);
+    const isiHalaman = 'q 595 0 0 842 0 0 cm /S Do Q';
+    const obj = [
+      '<</Type/Catalog/Pages 2 0 R>>',
+      '<</Type/Pages/Kids[3 0 R]/Count 1>>',
+      '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</S 5 0 R>>>>/Contents 4 0 R>>',
+      '<</Length ' + isiHalaman.length + '>>\nstream\n' + isiHalaman + '\nendstream',
+      '<</Type/XObject/Subtype/Image/Width ' + c.width + '/Height ' + c.height +
+        '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + jpg.length + '>>\nstream\n' + jpg + '\nendstream'
+    ];
+    let pdf = '%PDF-1.4\n';
+    const posisi = obj.map((o, i) => { const di = pdf.length; pdf += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; return di; });
+    const xref = pdf.length;
+    pdf += 'xref\n0 6\n0000000000 65535 f \n' + posisi.map(n => String(n).padStart(10, '0') + ' 00000 n \n').join('') +
+      'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n' + xref + '\n%%EOF';
+    return new Blob([Uint8Array.from(pdf, h => h.charCodeAt(0))], { type: 'application/pdf' });
+  }
+  document.getElementById('unduh').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(jadiPdf(buatSurat()));
+    a.download = 'surat-hutang-muthia.pdf';
+    a.click();
+  });
+</script>
+<!-- penutup: surat tulus + kue -->
+<style>
+  .kertas { width: min(90vw, 400px); background: #fffdf4; border: 4px solid #24466b; box-shadow: 8px 8px 0 #24466b;
+            padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; text-align: left; cursor: pointer; }
+  .kertas p { font-size: 16px; padding: 0; line-height: 1.6; }
+  .kertas .ttd { text-align: right; }
+  .belum { visibility: hidden; }
+  .kue { width: min(88vw, 360px, 52vh); overflow: visible; }
+  .lilin { cursor: pointer; }
+  .api { transform-box: fill-box; transform-origin: 50% 100%; animation: nyala .35s ease-in-out infinite alternate; }
+  @keyframes nyala { from { transform: scale(1, 1) rotate(-4deg); } to { transform: scale(.9, 1.12) rotate(4deg); } }
+  .asap { opacity: 0; }
+  .mati .api { display: none; }
+  .mati .asap { animation: naik 1.6s ease-out forwards; }
+  @keyframes naik { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-40px); } }
+  .konfeti { position: fixed; top: -20px; width: 10px; height: 10px; z-index: 5; pointer-events: none; animation: jatuh linear forwards; }
+  @keyframes jatuh { to { transform: translateY(105vh) rotate(540deg); } }
+</style>
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const pindah = (dari, ke) => { el(dari).hidden = true; el(ke).hidden = false; scrollTo(0, 0); };
+
+  // surat diketik pelan; tempatnya sudah disediakan biar nggak loncat-loncat. Ketuk suratnya buat langsung tampil.
+  const paragraf = [...el('kertas').querySelectorAll('p')].map(p => ({ p, huruf: Array.from(p.textContent) }));
+  const tulis = (x, n) => {
+    const nanti = document.createElement('span');
+    nanti.className = 'belum';
+    nanti.textContent = x.huruf.slice(n).join('');
+    x.p.replaceChildren(x.huruf.slice(0, n).join(''), nanti);
+  };
+  let jam;
+  function tamat() {
+    clearTimeout(jam);
+    paragraf.forEach(x => tulis(x, x.huruf.length));
+    el('keKue').hidden = false;
+  }
+  function ketikSurat(i, n) {
+    if (i === paragraf.length) return tamat();
+    if (!el('sapa').hidden) { jam = setTimeout(ketikSurat, 200, i, n); return; }  // tunggu mukanya ditutup dulu
+    tulis(paragraf[i], n);
+    if (n < paragraf[i].huruf.length) jam = setTimeout(ketikSurat, 45, i, n + 1);
+    else jam = setTimeout(ketikSurat, 500, i + 1, 0);
+  }
+  el('keTulus').addEventListener('click', () => {
+    pindah('hutang', 'tulus');
+    paragraf.forEach(x => tulis(x, 0));
+    ketikSurat(0, 0);
+  });
+  el('kertas').addEventListener('click', tamat);
+  el('keKue').addEventListener('click', () => pindah('tulus', 'kue'));
+
+  const lilin = document.querySelectorAll('.lilin');
+  function konfeti() {
+    for (let i = 0; i < 90; i++) {
+      const k = document.createElement('i');
+      k.className = 'konfeti';
+      k.style.left = Math.random() * 100 + 'vw';
+      k.style.background = ['#f7a8c4', '#fff', '#e8558a', '#ffd166', '#24466b'][i % 5];
+      k.style.animationDuration = 2.5 + Math.random() * 2.5 + 's';
+      k.style.animationDelay = Math.random() * 1.5 + 's';
+      k.addEventListener('animationend', () => k.remove());
+      document.body.appendChild(k);
+    }
+  }
+  function tiup(l) {
+    if (l.classList.contains('mati')) return;
+    l.classList.add('mati');
+    if (document.querySelectorAll('.lilin.mati').length < lilin.length) { el('petunjuk').textContent = 'Satu lagi!'; return; }
+    el('judulKue').innerHTML = 'Selamat ulang tahun,<br>Muthia ♡';
+    el('petunjuk').textContent = 'Semoga doamu terkabul. Aku sayang kamu.';
+    konfeti();
+  }
+  lilin.forEach(l => {
+    l.addEventListener('click', () => tiup(l));
+    l.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tiup(l); } });
+  });
+})();
+</script>
+
+<!-- muka kamu muncul "ngomong" sebelum tiap hadiah -->
+<style>
+  #sapa { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center;
+          gap: 24px; background: linear-gradient(#bfe0f5, #eef8ff); }
+  #sapa[hidden] { display: none; }
+  .balon { position: relative; max-width: 88vw; background: #fff; border: 4px solid #24466b; box-shadow: 6px 6px 0 #24466b;
+           padding: 16px 20px; font-size: 20px; min-height: 92px; width: 320px; display: flex; align-items: center; justify-content: center; }
+  .balon::after { content: "▼"; position: absolute; bottom: -24px; left: 50%; transform: translateX(-50%); }
+  .saya { width: min(48vw, 210px, 28vh); transform-origin: 50% 90%; animation: goyang 1.1s ease-in-out infinite;
+          filter: drop-shadow(3px 0 #fff) drop-shadow(-3px 0 #fff) drop-shadow(0 3px #fff) drop-shadow(0 -3px #fff); }
+  .ngomong .saya { animation: ngoceh .48s ease-in-out infinite; }   /* lagi ngomong: goyang lebih heboh */
+  @keyframes ngoceh {
+    0%, 100% { transform: rotate(-7deg) scale(1, 1); }
+    25%      { transform: rotate(0)     scale(.95, 1.06) translateY(-10px); }
+    50%      { transform: rotate(7deg)  scale(1, 1); }
+    75%      { transform: rotate(0)     scale(1.06, .95); }
+  }
+</style>
+<div id="sapa" hidden>
+  <div class="balon" id="balon" aria-live="polite"></div>
+  <img class="saya" src="aset/muka-saya.png" alt="Aku lagi ngomong">
+  <button id="tutupSapa">Buka hadiahnya</button>
+</div>
+<script>
+  const sapa = document.getElementById('sapa');
+  const balon = document.getElementById('balon');
+  const UCAPAN_SAYA = 'Selamat ulang tahun cayangggg ♡';
+  let ketikan;
+  function sapaDulu() {
+    clearTimeout(ketikan);
+    sapa.hidden = false;
+    sapa.classList.add('ngomong');
+    const huruf = Array.from(UCAPAN_SAYA);
+    let n = 0;
+    (function lanjutKetik() {
+      balon.textContent = huruf.slice(0, ++n).join('');
+      if (n < huruf.length) ketikan = setTimeout(lanjutKetik, 90);
+      else sapa.classList.remove('ngomong');
+    })();
+  }
+  document.getElementById('tutupSapa').addEventListener('click', () => {
+    clearTimeout(ketikan);
+    sapa.hidden = true;
+    const v = document.querySelector('#nonton:not([hidden]) video');
+    if (v && v.src) v.play().catch(() => {});
+  });
+  // muncul otomatis setiap halaman hadiah baru dibuka
+  document.querySelectorAll('main:not(#awal)').forEach(m => new MutationObserver(() => {
+    if (m.hidden) return;
+    sapaDulu();
+    const v = m.querySelector('video');
+    if (v) setTimeout(() => v.pause(), 0);
+  }).observe(m, { attributes: true, attributeFilter: ['hidden'] }));
+</script>
+</body>
+</html>
