@@ -103,7 +103,8 @@
     <h1>Hadiah ketiga:<br>buket uang!</h1>
     <div class="roda-wadah"><div class="roda" id="rodaUang"></div></div>
     <p id="hasilUang" aria-live="polite">puter, rejeki kamu berapa hayoo</p>
-    <button id="spinUang">Putar!</button>
+    <button id="klaim">claim 500k now</button>
+    <button id="spinUang">spin sayang</button>
     <button id="keSurat" hidden>Ambil buketnya</button>
   </main>
   <main id="hutang" hidden>
@@ -362,6 +363,7 @@
   const spinUang = document.getElementById('spinUang');
   spinUang.addEventListener('click', () => {
     spinUang.disabled = true;
+    document.getElementById('klaim').hidden = true;
     document.getElementById('hasilUang').textContent = 'deg degan gakk...';
     const kena = Math.random() < .5 ? 1 : 5;   // dua-duanya 500k
     rodaUang.style.transform = 'rotate(' + (360 * 6 - (kena * 45 + 22.5 + Math.random() * 30 - 15)) + 'deg)';
@@ -387,6 +389,7 @@
   }
   document.getElementById('lanjut3').addEventListener('click', () => ganti('putar', 'uang'));
   document.getElementById('keSurat').addEventListener('click', () => ganti('uang', 'hutang'));
+  document.getElementById('klaim').addEventListener('click', () => ganti('uang', 'hutang'));
 
   // PDF dibuat di HP-nya sendiri: surat digambar di canvas, lalu dibungkus jadi PDF satu halaman A4
   function buatSurat() {
@@ -583,7 +586,7 @@
   const PENJELASAN = {   // satu baris = satu balon komik
     nonton: ['haloo!! aku tour guide kamu hari ini hehe', 'selamat ulang tahun cayangggg ♡', 'stop pertama: VIDEO dari aku nihh', 'pencet play, gedein suaranya, hp nya miringin ya syaang'],
     putar:  ['stop kedua!! 3 makeup di sociolla cieeee', 'yang kamu gamau coret dlu aja', 'terus puter 3x. gak cocok? hapus, puter lagi', 'abis itu ss yaa'],
-    uang:   ['ehh stop ketiga nihhh', 'BUKET UANG??????', 'puter sekali aja ya sayang, liat dapet berapa hehe'],
+    uang:   ['ehh stop ketiga nihhh', 'BUKET UANG??????', 'mau claim 500k sekarang, atau spin dlu sayang?'],
     hutang: ['ini buketnya sayangkcuuuu', 'tapi... surat hutang dlu gapapa kan hehe', 'download aja buat nagih aku'],
     tulus:  ['nah, yang ini beneran yaa gak bercanda', 'baca pelan pelan syaang', 'kalo mau langsung muncul semua, ketuk suratnya'],
     kue:    ['stop terakhir: KUEEE!!', 'berdoa yg banyak dlu', 'terus ketuk apinya yaa cayangg']
@@ -640,6 +643,39 @@
     const v = m.querySelector('video');
     if (v) setTimeout(() => v.pause(), 0);
   }).observe(m, { attributes: true, attributeFilter: ['hidden'] }));
+</script>
+<!-- hitung mundur: web terkunci sampai 28 Desember 00.00 WIB. Buat ngintip duluan, tambah ?intip di ujung link -->
+<style>
+  #tunggu { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 22px; background: linear-gradient(#bfe0f5, #eef8ff); }
+  #tunggu[hidden] { display: none; }
+  #tunggu img { width: min(46vw, 180px); animation: goyang 1.1s ease-in-out infinite; }
+  .jam { display: flex; gap: 10px; }
+  .jam div { min-width: 82px; background: #fff; border: 4px solid #24466b; box-shadow: 4px 4px 0 #24466b; padding: 10px 4px; }
+  .jam b { display: block; font-size: 34px; }
+</style>
+<div id="tunggu" hidden>
+  <h1>sabarrr yaa sayang<br>belum waktunya hehe</h1>
+  <img src="aset/muka.png" alt="Muthia">
+  <div class="jam"><div><b id="tj">00</b>jam</div><div><b id="tm">00</b>menit</div><div><b id="td">00</b>detik</div></div>
+  <p>kebuka tanggal 28 desember ♡</p>
+</div>
+<script>
+(() => {
+  const BUKA = new Date('2026-12-28T00:00:00+07:00').getTime();
+  if (Date.now() >= BUKA || new URLSearchParams(location.search).has('intip')) return;
+  const layar = document.getElementById('tunggu');
+  const dua = n => String(n).padStart(2, '0');
+  layar.hidden = false;
+  (function hitung() {
+    const sisa = Math.ceil((BUKA - Date.now()) / 1000);
+    if (sisa <= 0) { location.reload(); return; }   // mulai lagi dari awal pas jam 12
+    document.getElementById('tj').textContent = dua(Math.floor(sisa / 3600));
+    document.getElementById('tm').textContent = dua(Math.floor(sisa / 60) % 60);
+    document.getElementById('td').textContent = dua(sisa % 60);
+    setTimeout(hitung, 500);
+  })();
+})();
 </script>
 </body>
 </html>
