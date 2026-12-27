@@ -506,7 +506,7 @@
           gap: 24px; background: linear-gradient(#bfe0f5, #eef8ff); }
   #sapa[hidden] { display: none; }
   .balon { position: relative; max-width: 88vw; background: #fff; border: 4px solid #24466b; box-shadow: 6px 6px 0 #24466b;
-           padding: 16px 20px; font-size: 20px; min-height: 92px; width: 320px; display: flex; align-items: center; justify-content: center; }
+           padding: 14px 16px; font-size: 16px; line-height: 1.45; white-space: pre-line; min-height: 190px; width: 340px; display: flex; align-items: center; justify-content: center; }
   .balon::after { content: "▼"; position: absolute; bottom: -24px; left: 50%; transform: translateX(-50%); }
   .saya { width: min(48vw, 210px, 28vh); transform-origin: 50% 90%; animation: goyang 1.1s ease-in-out infinite;
           filter: drop-shadow(3px 0 #fff) drop-shadow(-3px 0 #fff) drop-shadow(0 3px #fff) drop-shadow(0 -3px #fff); }
@@ -521,25 +521,39 @@
 <div id="sapa" hidden>
   <div class="balon" id="balon" aria-live="polite"></div>
   <img class="saya" src="aset/muka-saya.png" alt="Aku lagi ngomong">
-  <button id="tutupSapa">Buka hadiahnya</button>
+  <button id="tutupSapa">Oke, lanjut!</button>
 </div>
 <script>
   const sapa = document.getElementById('sapa');
   const balon = document.getElementById('balon');
-  const UCAPAN_SAYA = 'Selamat ulang tahun cayangggg ♡';
+  // yang kamu "omongin" sebelum tiap halaman: hadiahnya apa + cara mainnya
+  const PENJELASAN = {
+    nonton: 'Selamat ulang tahun cayangggg ♡\nHadiah pertama: VIDEO dari aku.\nCaranya: tekan play, gedein suaranya, terus HP-nya dimiringin ya.',
+    putar:  'Hadiah kedua: 3 MAKEUP di Sociola!\nCoret dulu yang kamu gamau, terus putar rodanya 3 kali.\nHasilnya screenshot ya.',
+    uang:   'Hadiah ketiga: BUKET UANG!\nCaranya: tekan "Putar!" sekali, liat rejekimu berapa, terus ambil buketnya.',
+    hutang: 'Nah ini buketnya... tapi bentuknya surat hutang dulu hehe.\nBaca pasalnya, terus download buat bukti nagih.',
+    tulus:  'Yang ini aku serius.\nBaca pelan-pelan ya, sayang. Kalau mau langsung kebaca semua, ketuk suratnya.',
+    kue:    'Terakhir: KUE!\nBerdoa dulu, terus ketuk apinya satu-satu buat tiup lilin.'
+  };
   let ketikan;
-  function sapaDulu() {
+  function sapaDulu(halaman) {
     clearTimeout(ketikan);
     sapa.hidden = false;
     sapa.classList.add('ngomong');
-    const huruf = Array.from(UCAPAN_SAYA);
+    const huruf = Array.from(PENJELASAN[halaman]);
     let n = 0;
     (function lanjutKetik() {
       balon.textContent = huruf.slice(0, ++n).join('');
-      if (n < huruf.length) ketikan = setTimeout(lanjutKetik, 90);
+      if (n < huruf.length) ketikan = setTimeout(lanjutKetik, 45);
       else sapa.classList.remove('ngomong');
     })();
   }
+  // ketuk balonnya buat langsung tampil semua
+  balon.addEventListener('click', () => {
+    clearTimeout(ketikan);
+    balon.textContent = PENJELASAN[document.querySelector('main:not([hidden])').id];
+    sapa.classList.remove('ngomong');
+  });
   document.getElementById('tutupSapa').addEventListener('click', () => {
     clearTimeout(ketikan);
     sapa.hidden = true;
@@ -549,7 +563,7 @@
   // muncul otomatis setiap halaman hadiah baru dibuka
   document.querySelectorAll('main:not(#awal)').forEach(m => new MutationObserver(() => {
     if (m.hidden) return;
-    sapaDulu();
+    sapaDulu(m.id);
     const v = m.querySelector('video');
     if (v) setTimeout(() => v.pause(), 0);
   }).observe(m, { attributes: true, attributeFilter: ['hidden'] }));
